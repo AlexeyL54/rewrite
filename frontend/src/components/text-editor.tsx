@@ -120,7 +120,11 @@ export function TextEditor({
             Стиль
           </span>
 
-          <Select value={style} onValueChange={onStyleChange}>
+          <Select value={style} onValueChange={(value) => {
+            if (value !== null) {
+              onStyleChange(value)
+            }
+          }}>
             <SelectTrigger className="w-[180px] rounded-xl bg-background shadow-sm">
               <SelectValue placeholder="Выберите стиль" />
             </SelectTrigger>

@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Alexey", email = "alexpushkins@yandex.ru" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.14.3",
 ]

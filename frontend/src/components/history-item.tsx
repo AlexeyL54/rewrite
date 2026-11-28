@@ -46,11 +46,13 @@ export function HistoryItem({
       </SidebarMenuButton>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <SidebarMenuAction>
-            <MoreHorizontal />
-          </SidebarMenuAction>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <SidebarMenuAction>
+              <MoreHorizontal />
+            </SidebarMenuAction>
+          }
+        />
 
         <DropdownMenuContent side="right" align="start">
           <DropdownMenuItem>

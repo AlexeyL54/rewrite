@@ -60,7 +60,7 @@ function App() {
 
   const [isProcessing, setIsProcessing] = useState(false)
 
-  const [history, setHistory] = useState([])
+  const [history, setHistory] = useState<HistoryItemUI[]>([])
 
   const [serverStyles, setServerStyles] = useState<StyleEntry[]>([])
 
@@ -270,6 +270,7 @@ function App() {
         result: processedText,
         style,
         isDraft: false,
+        date: null
       }
 
       setHistory((prev) => {
@@ -300,7 +301,8 @@ function App() {
     }
   }
 
-  function handleModelChange(value: string) {
+  function handleModelChange(value: string | null) {
+    if (value === null) return
     if (value === 'add-model') {
       setDialogOpen(true)
       return

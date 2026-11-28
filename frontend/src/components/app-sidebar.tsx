@@ -95,7 +95,9 @@ export function AppSidebar({
     )
 
     const dates = [...new Set(
-      itemsToDelete.map((item) => item.date.slice(0, 10)),
+      itemsToDelete
+        .filter((item): item is HistoryItemUI & { date: string } => item.date !== null)
+        .map((item) => item.date.slice(0, 10)),
     )]
 
     try {
@@ -139,11 +141,13 @@ export function AppSidebar({
           </span>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <SidebarMenuAction className="static ml-auto">
-                <MoreHorizontal className="size-4" />
-              </SidebarMenuAction>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              render={
+                <SidebarMenuAction className="static ml-auto">
+                  <MoreHorizontal className="size-4" />
+                </SidebarMenuAction>
+              }
+            />
 
             <DropdownMenuContent side="right" align="start">
               <DropdownMenuItem
@@ -171,15 +175,17 @@ export function AppSidebar({
                   </SidebarGroupLabel>
 
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                      >
-                        <MoreHorizontal className="size-4 text-muted-foreground" />
-                      </Button>
-                    </DropdownMenuTrigger>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                        >
+                          <MoreHorizontal className="size-4 text-muted-foreground" />
+                        </Button>
+                      }
+                    />
 
                     <DropdownMenuContent side="right" align="start">
                       <DropdownMenuItem
@@ -215,11 +221,13 @@ export function AppSidebar({
 
                         </SidebarMenuButton>
                         <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <SidebarMenuAction>
-                              <MoreHorizontal className="size-4" />
-                            </SidebarMenuAction>
-                          </DropdownMenuTrigger>
+                          <DropdownMenuTrigger
+                            render={
+                              <SidebarMenuAction>
+                                <MoreHorizontal className="size-4" />
+                              </SidebarMenuAction>
+                            }
+                          />
 
                           <DropdownMenuContent side="right" align="start" className="min-w-40">
 

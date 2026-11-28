@@ -13,5 +13,5 @@ export type HistoryItemUI = {
   result: string
   style: string
   isDraft?: boolean
-  date: string
+  date: string | null
 }

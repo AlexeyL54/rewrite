@@ -1,0 +1,35 @@
+services:
+  core:
+    build:
+      context: .
+      dockerfile: core/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - core/.env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/rewrite.db
+      LLM_SERVICE_URL: http://llm:8001
+    volumes:
+      - sqlite_data:/data
+    depends_on:
+      - llm
+
+  llm:
+    build:
+      context: .
+      dockerfile: llm/Dockerfile
+    ports:
+      - "8001:8001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+
+volumes:
+  sqlite_data:

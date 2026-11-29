@@ -562,6 +562,7 @@ function App() {
               style={style}
               serverStyles={serverStyles}
               isProcessing={isProcessing}
+              hasSelectedModel={Boolean(selectedModel)}
               maxLength={maxLength}
               onSourceChange={handleSourceChange}
               onStyleChange={handleStyleChange}

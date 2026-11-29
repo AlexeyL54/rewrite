@@ -5,15 +5,15 @@ from database import Styles
 
 DEFAULT_STYLES = [
     {
-        "style": "business",
+        "style": "Деловой",
         "description": "Официально-деловой, без разговорных выражений",
     },
     {
-        "style": "friendly",
+        "style": "Разговорный",
         "description": "Дружелюбный, тёплый, с разговорными оборотами",
     },
     {
-        "style": "neutral",
+        "style": "Нейтральный",
         "description": "Нейтральный, информативный, без эмоциональной окраски",
     },
 ]

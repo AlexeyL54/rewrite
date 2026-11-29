@@ -206,7 +206,16 @@ function App() {
 
     setSource('')
     setResult('')
-    setStyle('neutral')
+
+    if (serverStyles.length > 0) {
+      setStyle(serverStyles[0].style)
+    } else {
+      setStyle('')
+      toast.error('Отсутсвуют стили', {
+        description: 'Не удалось загрузить стили по неизвестной пречине.',
+      })
+
+    }
   }
 
   async function handleProcess() {

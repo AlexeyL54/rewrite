@@ -5,6 +5,10 @@
 Приложение работает с локальными LLM через Ollama REST API.
 
 <p align="center">
+  <img src="assets/demo.gif" width="800" alt="Rewrite demo">
+</p>
+
+<p align="center">
   <img src="https://skillicons.dev/icons?i=python,fastapi,react,ts,tailwind,docker,sqlite,linux" />
 </p>
 

@@ -31,6 +31,8 @@ import {
 
 import { Button } from '@/components/ui/button'
 
+import { Input } from '@/components/ui/input'
+
 import {
   MoreHorizontal,
   Pencil,
@@ -42,8 +44,10 @@ import type { HistoryItemUI, HistoryGroup } from '@/types'
 type AppSidebarProps = {
   history: HistoryItemUI[]
   activeId: string | null
+  searchValue: string
   onSelect: (item: HistoryItemUI) => void
   onHistoryChange: (history: HistoryItemUI[]) => void
+  onSearchChange: (value: string) => void
 }
 
 const groupLabels: Record<HistoryGroup, string> = {
@@ -55,8 +59,10 @@ const groupLabels: Record<HistoryGroup, string> = {
 export function AppSidebar({
   history: initialHistory,
   activeId,
+  searchValue,
   onSelect,
   onHistoryChange,
+  onSearchChange,
 }: AppSidebarProps) {
   const [history, setHistory] = useState(initialHistory)
 
@@ -161,6 +167,13 @@ export function AppSidebar({
           </DropdownMenu>
         </SidebarHeader>
 
+        <Input
+          value={searchValue}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Поиск по истории..."
+          className="mb-3"
+        />
+
         <SidebarContent>
           {groups.map((group) => {
             const items = history.filter((item) => item.group === group)
@@ -250,9 +263,12 @@ export function AppSidebar({
 
           {history.length === 0 && (
             <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-              История пока пуста
+              {searchValue.trim()
+                ? 'Ничего не найдено'
+                : 'История пока пуста'}
             </div>
           )}
+
         </SidebarContent>
       </Sidebar>
 

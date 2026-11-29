@@ -68,6 +68,9 @@ function App() {
 
   const { theme, toggleTheme } = useTheme()
 
+  const [historySearch, setHistorySearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
   useEffect(() => {
     async function loadStyles() {
       try {
@@ -133,6 +136,14 @@ function App() {
 
     loadMaxLength()
   }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(historySearch)
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [historySearch])
 
   async function saveCurrentDraft() {
     if (!source.trim() || !isDraftDirty) return
@@ -471,16 +482,29 @@ function App() {
     setIsDraftDirty(true)
   }
 
+  const filteredHistory = history.filter((item) => {
+    const query = debouncedSearch.trim().toLowerCase()
+
+    if (!query) return true
+
+    return (
+      item.source.toLowerCase().includes(query) ||
+      item.result.toLowerCase().includes(query)
+    )
+  })
+
   return (
     <SidebarProvider>
 
       <Toaster />
 
       <AppSidebar
-        history={history}
+        history={filteredHistory}
         activeId={activeHistoryId}
+        searchValue={historySearch}
         onSelect={handleHistorySelect}
         onHistoryChange={setHistory}
+        onSearchChange={setHistorySearch}
       />
 
       <SidebarInset>

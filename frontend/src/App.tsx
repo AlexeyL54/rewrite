@@ -233,6 +233,13 @@ function App() {
         model_connection_id: currentModel.id,
       })
 
+      if (processedText.trim() === 'INVALID_INPUT') {
+        toast.error('Не удалось обработать текст', {
+          description: 'Похоже, введён бессмысленный или некорректный текст.',
+        })
+        return
+      }
+
       let newId: string
 
       if (activeDraftId) {

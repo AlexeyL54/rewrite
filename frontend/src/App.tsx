@@ -52,7 +52,7 @@ function App() {
 
   const [source, setSource] = useState('')
   const [result, setResult] = useState('')
-  const [style, setStyle] = useState('neutral')
+  const [style, setStyle] = useState('')
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null)
 
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null)
@@ -73,6 +73,11 @@ function App() {
       try {
         const data = await api.styles()
         setServerStyles(data)
+
+        if (data.length > 0) {
+          setStyle(data[0].style)
+        }
+
         console.log('Стили с сервера:', data)
       } catch (error) {
         console.error('Ошибка загрузки стилей:', error)
@@ -205,7 +210,7 @@ function App() {
   }
 
   async function handleProcess() {
-    if (!source.trim() || isProcessing || !currentModel) return
+    if (!source.trim() || isProcessing || !currentModel || !style) return
 
     const letterCount = (source.match(/\p{L}/gu) ?? []).length
     const letterRatio = letterCount / source.trim().length
@@ -563,6 +568,7 @@ function App() {
               serverStyles={serverStyles}
               isProcessing={isProcessing}
               hasSelectedModel={Boolean(selectedModel)}
+              hasSelectedStyle={Boolean(style)}
               maxLength={maxLength}
               onSourceChange={handleSourceChange}
               onStyleChange={handleStyleChange}

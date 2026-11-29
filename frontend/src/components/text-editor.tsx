@@ -19,6 +19,7 @@ type TextEditorProps = {
   style: string
   isProcessing: boolean
   hasSelectedModel: boolean
+  hasSelectedStyle: boolean
   maxLength: number
   serverStyles: StyleEntry[]
   onSourceChange: (value: string) => void
@@ -34,6 +35,7 @@ export function TextEditor({
   serverStyles,
   isProcessing,
   hasSelectedModel,
+  hasSelectedStyle,
   maxLength,
   onSourceChange,
   onResultChange,
@@ -145,7 +147,7 @@ export function TextEditor({
         {/* Обработка */}
         <div className="flex justify-center">
           <Button
-            disabled={!source.trim() || isProcessing || !hasSelectedModel}
+            disabled={!source.trim() || isProcessing || !hasSelectedModel || !hasSelectedStyle}
             onClick={onProcess}
             className="gap-2 rounded-xl bg-slate-900 px-6 text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-sky-500/50 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
           >

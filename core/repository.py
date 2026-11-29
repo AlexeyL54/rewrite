@@ -1,10 +1,10 @@
 from datetime import datetime, date, timedelta, timezone, time
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, update, func
 
 from database import History, Models, Styles
 from sqlalchemy.ext.asyncio import AsyncSession
-from errors import HistoryEntryNotFound, ModelConnectionNotFound, StyleNotFound
+from errors import HistoryEntryNotFound, HistoryIsFull, ModelConnectionNotFound, StyleNotFound
 from schemas import (
     DraftUpdate,
     HistoryEntryCreate,
@@ -14,14 +14,19 @@ from schemas import (
     ModelConnectionUpdate,
     StyleEntryGet,
 )
+from config import settings
 
 
-# TODO исключения
 class Repository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
     async def add_to_history(self, entry: HistoryEntryCreate) -> int:
+        stmt = (select(func.count()).select_from(History))
+        entries_total = await self.session.scalar(stmt)
+        if (entries_total is not None and entries_total >= settings.max_history_entries):
+            raise HistoryIsFull
+
         new_entry = History(
             raw_text=entry.raw_text,
             processed_text=entry.processed_text,
@@ -134,7 +139,6 @@ class Repository:
         result = await self.session.execute(stmt)
         deleted_entries_ids = result.scalars().all()
         await self.session.commit()
-        # TODO исключение, существующие записи не были удалены
         return len(deleted_entries_ids)
 
     async def delete_history_entries_by_date(self, day: date) -> int:
@@ -147,7 +151,6 @@ class Repository:
         )
         result = await self.session.execute(stmt)
         deleted_entries_ids = result.scalars().all()
-        # TODO исключение, существующие записи не были удалены
         await self.session.commit()
         return len(deleted_entries_ids)
 
@@ -155,7 +158,6 @@ class Repository:
         stmt = delete(History).where(History.draft == True).returning(History.id)
         result = await self.session.execute(stmt)
         deleted_entries_ids = result.scalars().all()
-        # TODO исключение, существующие записи не были удалены
         await self.session.commit()
         return len(deleted_entries_ids)
 

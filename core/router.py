@@ -67,7 +67,7 @@ async def add_model_connection(
 
 @router.get("/history")
 async def get_history(
-        limit: int = Query(50, gt=0), offset: int = Query(0, ge=0), session: AsyncSession = Depends(get_session)
+        limit: int = Query(1000, gt=0), offset: int = Query(0, ge=0), session: AsyncSession = Depends(get_session)
 ) -> list[HistoryEntryGet]:
     repo = Repository(session)
     history_entries = await repo.get_history(limit, offset)

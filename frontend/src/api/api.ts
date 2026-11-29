@@ -19,8 +19,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.details ?? body.detail ?? `Error ${res.status}`);
+
+    const detail = body.details ?? body.detail;
+
+    const message =
+      typeof detail === "string"
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((item) => item.msg ?? JSON.stringify(item)).join("\n")
+          : detail
+            ? JSON.stringify(detail)
+            : `Error ${res.status}`;
+
+    throw new Error(message);
   }
+
   if (res.status === 204) return undefined as T;
   return res.json();
 }

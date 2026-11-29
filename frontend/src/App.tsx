@@ -340,6 +340,14 @@ function App() {
       setDialogOpen(false)
     } catch (error) {
       console.error('Ошибка добавления модели:', error)
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Не удалось добавить модель'
+
+      toast.error('Не удалось добавить модель', {
+        description: message,
+      })
     }
   }
 
@@ -379,6 +387,14 @@ function App() {
       setDialogOpen(false)
     } catch (error) {
       console.error('Ошибка обновления модели:', error)
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Не удалось обновить модель'
+
+      toast.error('Не удалось обновить модель', {
+        description: message,
+      })
     }
   }
 

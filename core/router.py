@@ -30,6 +30,16 @@ async def process(
     session: AsyncSession = Depends(get_session),
     llm_client: LLMClient = Depends(get_llm_client),
 ) -> str:
+    """Переработать текст в выбранном стиле через LLM-сервис.
+
+    Args:
+        payload: Исходный текст, id подключения модели и стиль.
+        session: Сессия БД.
+        llm_client: HTTP-клиент LLM-сервиса.
+
+    Returns:
+        Переработанный текст.
+    """
     repo = Repository(session)
 
     conn = await repo.get_model_connection(payload.model_connection_id)
@@ -51,6 +61,15 @@ async def process(
 async def add_to_history(
     entry: HistoryEntryCreate, session: AsyncSession = Depends(get_session)
 ) -> int:
+    """Добавить запись в историю преобразований.
+
+    Args:
+        entry: Исходный текст, стиль, результат, дата.
+        session: Сессия БД.
+
+    Returns:
+        id созданной записи истории.
+    """
     repo = Repository(session)
     new_entry_id = await repo.add_to_history(entry)
     return new_entry_id
@@ -60,6 +79,15 @@ async def add_to_history(
 async def add_model_connection(
     con: ModelConnectionCreate, session: AsyncSession = Depends(get_session)
 ) -> int:
+    """Добавить подключение к LLM-модели.
+
+    Args:
+        con: Параметры подключения к модели.
+        session: Сессия БД.
+
+    Returns:
+        id созданного подключения.
+    """
     repo = Repository(session)
     new_entry_id = await repo.add_model_connection(con)
     return new_entry_id
@@ -67,8 +95,20 @@ async def add_model_connection(
 
 @router.get("/history")
 async def get_history(
-        limit: int = Query(1000, gt=0), offset: int = Query(0, ge=0), session: AsyncSession = Depends(get_session)
+    limit: int = Query(1000, gt=0),
+    offset: int = Query(0, ge=0),
+    session: AsyncSession = Depends(get_session),
 ) -> list[HistoryEntryGet]:
+    """Получить историю преобразований с пагинацией.
+
+    Args:
+        limit: Максимум записей, по умолчанию 1000.
+        offset: Смещение, по умолчанию 0.
+        session: Сессия БД.
+
+    Returns:
+        Список записей истории.
+    """
     repo = Repository(session)
     history_entries = await repo.get_history(limit, offset)
     return history_entries
@@ -78,6 +118,14 @@ async def get_history(
 async def get_styles(
     session: AsyncSession = Depends(get_session),
 ) -> list[StyleEntryGet]:
+    """Получить список доступных стилей.
+
+    Args:
+        session: Сессия БД.
+
+    Returns:
+        Стили.
+    """
     repo = Repository(session)
     styles = await repo.get_styles()
     return styles
@@ -85,12 +133,22 @@ async def get_styles(
 
 @router.get("/models/context")
 async def get_max_context() -> int:
+    """Вернуть максимально допустимую длину входного текста.
+
+    Returns:
+        Максимальная длина текста из настроек приложения.
+    """
     max_context = settings.max_text_length
     return max_context
 
 
 @router.get("/health")
 async def health():
+    """Проверка работоспособности сервиса (health-check).
+
+    Returns:
+        {"status": "ok"} при успешном ответе.
+    """
     return {"status": "ok"}
 
 
@@ -98,6 +156,14 @@ async def health():
 async def get_model_connections(
     session: AsyncSession = Depends(get_session),
 ) -> list[ModelConnectionGet]:
+    """Получить список подключений к LLM-моделям.
+
+    Args:
+        session: Сессия БД.
+
+    Returns:
+        Сохранённые подключения моделей.
+    """
     repo = Repository(session)
     models = await repo.get_model_connections()
     return models
@@ -107,6 +173,15 @@ async def get_model_connections(
 async def update_draft(
     changes: DraftUpdate, session: AsyncSession = Depends(get_session)
 ) -> None:
+    """Обновить черновик записи истории.
+
+    Args:
+        changes: id записи и новые значения полей черновика.
+        session: Сессия БД.
+
+    Returns:
+        None.
+    """
     repo = Repository(session)
     await repo.update_draft(changes)
 
@@ -115,6 +190,15 @@ async def update_draft(
 async def update_model_connection(
     changes: ModelConnectionUpdate, session: AsyncSession = Depends(get_session)
 ) -> None:
+    """Обновить настройки подключения к LLM-модели.
+
+    Args:
+        changes: id подключения и новые значения полей.
+        session: Сессия БД.
+
+    Returns:
+        None.
+    """
     repo = Repository(session)
     await repo.update_model_connection(changes)
 
@@ -123,6 +207,15 @@ async def update_model_connection(
 async def delete_history_entry(
     entry_id: PositiveInt, session: AsyncSession = Depends(get_session)
 ) -> HistoryEntryGet:
+    """Удалить одну запись истории по id.
+
+    Args:
+        entry_id: Положительный id записи.
+        session: Сессия БД.
+
+    Returns:
+        Удалённая запись.
+    """
     repo = Repository(session)
     removed_entry = await repo.delete_history_entry(entry_id)
     return removed_entry
@@ -130,6 +223,14 @@ async def delete_history_entry(
 
 @router.delete("/history/delete/all")
 async def clear_history(session: AsyncSession = Depends(get_session)) -> int:
+    """Очистить всю историю преобразований.
+
+    Args:
+        session: Сессия БД.
+
+    Returns:
+        Количество удалённых записей.
+    """
     repo = Repository(session)
     removed_total = await repo.clear_history()
     return removed_total
@@ -139,6 +240,15 @@ async def clear_history(session: AsyncSession = Depends(get_session)) -> int:
 async def delete_history_entry_by_date(
     day: date, session: AsyncSession = Depends(get_session)
 ) -> int:
+    """Удалить записи истории за указанную дату.
+
+    Args:
+        day: Дата в query-параметре.
+        session: Сессия БД.
+
+    Returns:
+        Количество удалённых записей за эту дату.
+    """
     repo = Repository(session)
     removed_total = await repo.delete_history_entries_by_date(day)
     return removed_total
@@ -146,6 +256,14 @@ async def delete_history_entry_by_date(
 
 @router.delete("/history/draft/delete")
 async def delete_drafts(session: AsyncSession = Depends(get_session)) -> int:
+    """Удалить все черновики из истории.
+
+    Args:
+        session: Сессия БД.
+
+    Returns:
+        Количество удалённых черновиков.
+    """
     repo = Repository(session)
     removed_total = await repo.delete_drafts()
     return removed_total
@@ -155,6 +273,15 @@ async def delete_drafts(session: AsyncSession = Depends(get_session)) -> int:
 async def delete_model_connection(
     entry_id: PositiveInt, session: AsyncSession = Depends(get_session)
 ) -> ModelConnectionGet:
+    """Удалить подключение к LLM-модели по id.
+
+    Args:
+        entry_id: Положительный id подключения (path-параметр).
+        session: Сессия БД.
+
+    Returns:
+        Удалённое подключение.
+    """
     repo = Repository(session)
     removed_entry = await repo.delete_model_connection(entry_id)
     return removed_entry

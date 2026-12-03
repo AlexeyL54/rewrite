@@ -6,6 +6,7 @@ app = FastAPI()
 app.include_router(app_router)
 register_exception_handlers(app)
 
+
 def main():
     print("Hello from llm!")
 

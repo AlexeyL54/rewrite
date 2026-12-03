@@ -26,6 +26,7 @@ class ModelRequestFailed(AppError):
         self.default_details = detail or self.default_details
         super().__init__(self.default_details)
 
+
 class ModelResponseInvalid(AppError):
     status_code = status.HTTP_502_BAD_GATEWAY
     default_details = "Model response invalid..."

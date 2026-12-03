@@ -11,8 +11,9 @@ class LLMClient:
     async def generate(self, payload: TextGenerate) -> str:
         try:
             response = await self.client.post(
-                "/generate", json=payload.model_dump(mode="json"),
-                timeout=payload.timeout + 10
+                "/generate",
+                json=payload.model_dump(mode="json"),
+                timeout=payload.timeout + 10,
             )
             response.raise_for_status()
         except httpx.TimeoutException:

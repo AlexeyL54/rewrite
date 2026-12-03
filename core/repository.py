@@ -4,7 +4,12 @@ from sqlalchemy import delete, select, update, func
 
 from database import History, Models, Styles
 from sqlalchemy.ext.asyncio import AsyncSession
-from errors import HistoryEntryNotFound, HistoryIsFull, ModelConnectionNotFound, StyleNotFound
+from errors import (
+    HistoryEntryNotFound,
+    HistoryIsFull,
+    ModelConnectionNotFound,
+    StyleNotFound,
+)
 from schemas import (
     DraftUpdate,
     HistoryEntryCreate,
@@ -22,9 +27,9 @@ class Repository:
         self.session = session
 
     async def add_to_history(self, entry: HistoryEntryCreate) -> int:
-        stmt = (select(func.count()).select_from(History))
+        stmt = select(func.count()).select_from(History)
         entries_total = await self.session.scalar(stmt)
-        if (entries_total is not None and entries_total >= settings.max_history_entries):
+        if entries_total is not None and entries_total >= settings.max_history_entries:
             raise HistoryIsFull
 
         new_entry = History(
@@ -53,12 +58,7 @@ class Repository:
         return new_model_con_id
 
     async def get_history(self, limit: int, offset: int) -> list[HistoryEntryGet]:
-        stmt = (
-            select(History)
-            .order_by(History.date.desc())
-            .limit(limit)
-            .offset(offset)
-        )
+        stmt = select(History).order_by(History.date.desc()).limit(limit).offset(offset)
         entries = await self.session.scalars(stmt)
         return [HistoryEntryGet.model_validate(entry) for entry in entries]
 
@@ -80,9 +80,7 @@ class Repository:
         entries = await self.session.scalars(stmt)
         return [ModelConnectionGet.model_validate(entry) for entry in entries]
 
-    async def get_model_connection(
-        self, model_conn_id: int
-    ) -> ModelConnectionGet:
+    async def get_model_connection(self, model_conn_id: int) -> ModelConnectionGet:
         conn = await self.session.get(Models, model_conn_id)
         return ModelConnectionGet.model_validate(conn)
 
@@ -161,9 +159,7 @@ class Repository:
         await self.session.commit()
         return len(deleted_entries_ids)
 
-    async def delete_model_connection(
-        self, entry_id: int
-    ) -> ModelConnectionGet:
+    async def delete_model_connection(self, entry_id: int) -> ModelConnectionGet:
         entry_to_delete = await self.session.get(Models, entry_id)
 
         if entry_to_delete is None:

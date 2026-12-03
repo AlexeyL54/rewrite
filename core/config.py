@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     max_text_length: int = 1000
     max_history_entries: int = 1000
     allowed_origins: list[str] = [
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
     ]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

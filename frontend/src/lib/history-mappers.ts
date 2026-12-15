@@ -8,7 +8,13 @@ export function mapHistoryEntry(entry: HistoryEntry): HistoryItemUI {
     normalizedSource.slice(0, 50) +
     (normalizedSource.length > 50 ? "..." : "")
 
-  const entryDate = new Date(entry.date)
+  // привести строку времени к UTC
+  const entryDate = new Date(
+    entry.date.endsWith('Z') || /[+-]\d{2}:\d{2}$/.test(entry.date)
+      ? entry.date
+      : `${entry.date}Z`
+  )
+
   const today = new Date()
 
   const yesterday = new Date(today)

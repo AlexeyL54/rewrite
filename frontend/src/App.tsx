@@ -81,7 +81,6 @@ function App() {
           setStyle(data[0].style)
         }
 
-        console.log('Стили с сервера:', data)
       } catch (error) {
         console.error('Ошибка загрузки стилей:', error)
       }
@@ -111,6 +110,7 @@ function App() {
     async function loadHistory() {
       try {
         const data = await api.history()
+        console.log('Дата новой записи:', data[0]?.date)
         setHistory(data.map(mapHistoryEntry))
       } catch (error) {
         console.error('Ошибка загрузки истории:', error)
@@ -145,8 +145,9 @@ function App() {
     return () => clearTimeout(timer)
   }, [historySearch])
 
-  async function saveCurrentDraft() {
-    if (!source.trim() || !isDraftDirty) return
+
+  async function saveCurrentDraft(): Promise<boolean> {
+    if (!source.trim() || !isDraftDirty) return true
 
     try {
       let draftId = activeDraftId
@@ -158,6 +159,7 @@ function App() {
           style,
         })
       } else {
+
         const id = await api.addToHistory({
           raw_text: source,
           processed_text: null,
@@ -191,13 +193,30 @@ function App() {
       ])
 
       setIsDraftDirty(false)
+
+      return true
     } catch (error) {
       console.error('Ошибка сохранения черновика:', error)
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Не удалось сохранить черновик'
+
+      toast.error('Не удалось сохранить черновик', {
+        description: message,
+      })
+
+      return false
     }
   }
 
   async function handleHistorySelect(item: HistoryItemUI) {
-    await saveCurrentDraft()
+    if (isProcessing) return
+
+    const saved = await saveCurrentDraft()
+
+    if (!saved) return
 
     setActiveHistoryId(item.isDraft ? null : item.id)
     setActiveDraftId(item.isDraft ? item.id : null)
@@ -209,7 +228,11 @@ function App() {
   }
 
   async function handleNewText() {
-    await saveCurrentDraft()
+    if (isProcessing) return
+
+    const saved = await saveCurrentDraft()
+
+    if (!saved) return
 
     setActiveHistoryId(null)
     setActiveDraftId(null)
@@ -289,29 +312,9 @@ function App() {
 
       setResult(processedText)
 
-      const normalizedSource = source.trim().replace(/\s+/g, ' ')
-      const title =
-        normalizedSource.slice(0, 50) +
-        (normalizedSource.length > 50 ? '...' : '')
-
-      const newItem: HistoryItemUI = {
-        id: newId,
-        title: title || 'Новый текст',
-        group: 'today',
-        source,
-        result: processedText,
-        style,
-        isDraft: false,
-        date: null
-      }
-
-      setHistory((prev) => {
-        const withoutCurrentEntry = prev.filter(
-          (item) => item.id !== newId,
-        )
-
-        return [newItem, ...withoutCurrentEntry]
-      })
+      // Получаем обновлённую историю с датами, назначенными сервером.
+      const updatedHistory = await api.history()
+      setHistory(updatedHistory.map(mapHistoryEntry))
 
       setActiveHistoryId(newId)
       setActiveDraftId(null)
@@ -500,8 +503,10 @@ function App() {
 
       <AppSidebar
         history={filteredHistory}
+        fullHistory={history}
         activeId={activeHistoryId}
         searchValue={historySearch}
+        isProcessing={isProcessing}
         onSelect={handleHistorySelect}
         onHistoryChange={setHistory}
         onSearchChange={setHistorySearch}
@@ -519,6 +524,7 @@ function App() {
               <Button
                 variant="outline"
                 size="sm"
+                disabled={isProcessing}
                 onClick={handleNewText}
               >
                 Новый текст

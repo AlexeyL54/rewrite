@@ -43,8 +43,10 @@ import type { HistoryItemUI, HistoryGroup } from '@/types'
 
 type AppSidebarProps = {
   history: HistoryItemUI[]
+  fullHistory: HistoryItemUI[]
   activeId: string | null
   searchValue: string
+  isProcessing: boolean
   onSelect: (item: HistoryItemUI) => void
   onHistoryChange: (history: HistoryItemUI[]) => void
   onSearchChange: (value: string) => void
@@ -58,8 +60,10 @@ const groupLabels: Record<HistoryGroup, string> = {
 
 export function AppSidebar({
   history: initialHistory,
+  fullHistory,
   activeId,
   searchValue,
+  isProcessing,
   onSelect,
   onHistoryChange,
   onSearchChange,
@@ -96,7 +100,7 @@ export function AppSidebar({
   async function handleDeleteGroup() {
     if (!deleteGroup) return
 
-    const itemsToDelete = history.filter(
+    const itemsToDelete = fullHistory.filter(
       (item) => item.group === deleteGroup,
     )
 
@@ -219,6 +223,7 @@ export function AppSidebar({
 
                         <SidebarMenuButton
                           isActive={activeId === item.id}
+                          disabled={isProcessing}
                           onClick={() => onSelect(item)}
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-2">

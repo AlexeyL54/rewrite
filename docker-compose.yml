@@ -5,11 +5,12 @@ services:
       dockerfile: core/Dockerfile
     ports:
       - "8000:8000"
-    env_file:
-      - core/.env
     environment:
       DATABASE_URL: sqlite+aiosqlite:////data/rewrite.db
       LLM_SERVICE_URL: http://llm:8001
+      MAX_TEXT_LENGTH: 1000
+      MAX_HISTORY_ENTRIES: 1000
+      ALLOWED_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
     volumes:
       - sqlite_data:/data
     depends_on:

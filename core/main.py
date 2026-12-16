@@ -1,3 +1,5 @@
+"""Точка входа ядра приложения с управлением жизненным циклом."""
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,6 +17,11 @@ from router import router as app_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Инициализация БД, LLM-клиента, создание таблиц и засев стилей.
+
+    Args:
+        app: Экземпляр FastAPI.
+    """
     engine = create_async_engine(settings.database_url, echo=False)
     app.state.engine = engine
 
@@ -49,6 +56,7 @@ app.add_middleware(
 
 
 def main():
+    """Точка входа для запуска через `python -m core.main` (заглушка)."""
     pass
 
 

@@ -111,6 +111,8 @@ async def get_history(
     """
     repo = Repository(session)
     history_entries = await repo.get_history(limit, offset)
+    print("HISTORY API — количество:", len(history_entries))
+    print("HISTORY API — ID:", [entry.id for entry in history_entries])
     return history_entries
 
 

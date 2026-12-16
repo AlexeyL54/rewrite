@@ -15,6 +15,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...init,
+    ...(init?.method === undefined || init.method === "GET"
+      ? { cache: "no-store" as RequestCache }
+      : {}),
   });
 
   if (!res.ok) {
@@ -42,8 +45,9 @@ export const api = {
   process: (body: TextProcess) =>
     request<string>("/process", { method: "POST", body: JSON.stringify(body) }),
 
-  history: (limit = 50, offset = 0) =>
-    request<HistoryEntry[]>(`/history?limit=${limit}&offset=${offset}`),
+  history: (limit = 1000, offset = 0) =>
+    request<HistoryEntry[]>(
+      `/history?limit=${limit}&offset=${offset}`),
 
   addToHistory: (body: HistoryEntryCreate) =>
     request<number>("/history/add", { method: "POST", body: JSON.stringify(body) }),

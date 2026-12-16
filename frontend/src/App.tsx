@@ -110,7 +110,6 @@ function App() {
     async function loadHistory() {
       try {
         const data = await api.history()
-        console.log('Дата новой записи:', data[0]?.date)
         setHistory(data.map(mapHistoryEntry))
       } catch (error) {
         console.error('Ошибка загрузки истории:', error)
@@ -314,6 +313,7 @@ function App() {
 
       // Получаем обновлённую историю с датами, назначенными сервером.
       const updatedHistory = await api.history()
+
       setHistory(updatedHistory.map(mapHistoryEntry))
 
       setActiveHistoryId(newId)

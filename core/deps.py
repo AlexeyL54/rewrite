@@ -23,7 +23,7 @@ async def get_session(request: Request) -> AsyncGenerator[AsyncSession, None]:
     """Получить и закрыть сессию БД на каждый запрос.
 
     Args:
-        request: Запрос FastAPI.
+        request (Request): Запрос FastAPI.
 
     Yields:
         Асинхронная сессия SQLAlchemy.

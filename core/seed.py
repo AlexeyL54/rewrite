@@ -1,3 +1,5 @@
+"""Заполнение таблиц записями по умолчанию."""
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +22,11 @@ DEFAULT_STYLES = [
 
 
 async def seed_styles(session: AsyncSession) -> None:
+    """Заполнить таблицу стилями по умолчанию
+
+    Args:
+        session (AsyncSession): экземпляр асинхронной сессии
+    """
     smtm = select(Styles.style).limit(1)
     existing = await session.scalar(smtm)
 

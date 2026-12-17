@@ -1,3 +1,5 @@
+"""Роутер основного сервиса."""
+
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query

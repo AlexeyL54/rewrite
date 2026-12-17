@@ -19,7 +19,7 @@ async def health():
     """Проверка работоспособности LLM-сервиса.
 
     Returns:
-        {"status": "ok"} при успешном ответе.
+        dict: {"status": "ok"} при успешном ответе.
     """
     return {"status": "ok"}
 
@@ -29,10 +29,10 @@ async def generate(payload: TextGenerate) -> str:
     """Переработать текст в заданном стиле через модель.
 
     Args:
-        payload: Исходные данные для обработки.
+        payload (TextGenerate): Исходные данные для обработки.
 
     Returns:
-        Переработанный текст, сгенерированный моделью.
+        str: Переработанный текст, сгенерированный моделью.
     """
     prompt = (
         f"{SYSTEM_PROMPT}\n\n"

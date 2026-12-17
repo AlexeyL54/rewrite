@@ -8,12 +8,13 @@ class Settings(BaseSettings):
     """Настройки приложения.
 
     Attributes:
-        database_url: URL подключения к PostgreSQL.
-        base_url: Базовый URL LLM-сервиса.
-        max_text_length: Максимальная допустимая длина входного текста.
-        max_history_entries: Максимальное количество записей в истории.
-        allowed_origins: Список разрешённых CORS-источников.
+        database_url (str): URL подключения к БД.
+        base_url (str): Базовый URL LLM-сервиса.
+        max_text_length (int): Максимальная допустимая длина входного текста.
+        max_history_entries (int): Максимальное количество записей в истории.
+        allowed_origins (list[str]): Список разрешённых CORS-источников.
     """
+
     database_url: str
     base_url: str = Field(validation_alias="LLM_SERVICE_URL")
     max_text_length: int = 1000

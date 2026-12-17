@@ -1,3 +1,5 @@
+"""Точка входа приложения."""
+
 from fastapi import FastAPI
 from errors import register_exception_handlers
 from router import router as app_router

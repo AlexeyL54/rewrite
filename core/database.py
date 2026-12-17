@@ -14,13 +14,14 @@ class History(Base):
     """Запись истории преобразований текста.
 
     Attributes:
-        id: Уникальный идентификатор записи.
-        raw_text: Исходный текст.
-        processed_text: Переработанный текст (может быть пустым для черновиков).
-        style: Название стиля преобразования.
-        date: Дата и время создания записи.
-        draft: Флаг черновика.
+        id (int): Уникальный идентификатор записи.
+        raw_text (str): Исходный текст.
+        processed_text (str | None): Переработанный текст (может быть пустым для черновиков).
+        style (str): Название стиля преобразования.
+        date (datetime): Дата и время создания записи.
+        draft (bool): Флаг черновика.
     """
+
     __tablename__ = "history"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -35,9 +36,10 @@ class Styles(Base):
     """Доступный стиль преобразования текста.
 
     Attributes:
-        style: Название стиля.
-        description: Описание стиля.
+        style (str): Название стиля.
+        description (str | None): Описание стиля.
     """
+
     __tablename__ = "styles"
 
     style: Mapped[str] = mapped_column(primary_key=True)
@@ -48,11 +50,12 @@ class Models(Base):
     """Подключение к LLM-модели.
 
     Attributes:
-        id: Уникальный идентификатор подключения.
-        model_name: Название модели.
-        base_url: URL LLM-сервиса.
-        timeout: Таймаут в секундах.
+        id (int): Уникальный идентификатор подключения.
+        model_name (str): Название модели.
+        base_url (str): URL LLM-сервиса.
+        timeout (int): Таймаут в секундах.
     """
+
     __tablename__ = "models"
 
     id: Mapped[int] = mapped_column(primary_key=True)

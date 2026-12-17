@@ -11,7 +11,7 @@ def get_llm_client(request: Request) -> httpx.AsyncClient:
     """Получить HTTP-клиент LLM-сервиса из состояния приложения.
 
     Args:
-        request: Запрос FastAPI.
+        request (Request): Запрос FastAPI.
 
     Returns:
         Экземпляр httpx.AsyncClient.

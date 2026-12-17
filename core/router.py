@@ -35,12 +35,12 @@ async def process(
     """Переработать текст в выбранном стиле через LLM-сервис.
 
     Args:
-        payload: Исходный текст, id подключения модели и стиль.
-        session: Сессия БД.
-        llm_client: HTTP-клиент LLM-сервиса.
+        payload (TextProcess): Исходный текст, id подключения модели и стиль.
+        session (AsyncSession): Сессия БД.
+        llm_client (LLMClient): HTTP-клиент LLM-сервиса.
 
     Returns:
-        Переработанный текст.
+        str: Переработанный текст.
     """
     repo = Repository(session)
 
@@ -66,11 +66,11 @@ async def add_to_history(
     """Добавить запись в историю преобразований.
 
     Args:
-        entry: Исходный текст, стиль, результат, дата.
-        session: Сессия БД.
+        entry (HistoryEntryCreate): Исходный текст, стиль, результат, дата.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        id созданной записи истории.
+        int: id созданной записи истории.
     """
     repo = Repository(session)
     new_entry_id = await repo.add_to_history(entry)
@@ -84,11 +84,11 @@ async def add_model_connection(
     """Добавить подключение к LLM-модели.
 
     Args:
-        con: Параметры подключения к модели.
-        session: Сессия БД.
+        con (ModelConnectionCreate): Параметры подключения к модели.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        id созданного подключения.
+        int: id созданного подключения.
     """
     repo = Repository(session)
     new_entry_id = await repo.add_model_connection(con)
@@ -104,12 +104,12 @@ async def get_history(
     """Получить историю преобразований с пагинацией.
 
     Args:
-        limit: Максимум записей, по умолчанию 1000.
-        offset: Смещение, по умолчанию 0.
-        session: Сессия БД.
+        limit (int): Максимум записей, по умолчанию 1000.
+        offset (int): Смещение, по умолчанию 0.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Список записей истории.
+        list[HistoryEntryGet]: Список записей истории.
     """
     repo = Repository(session)
     history_entries = await repo.get_history(limit, offset)
@@ -125,10 +125,10 @@ async def get_styles(
     """Получить список доступных стилей.
 
     Args:
-        session: Сессия БД.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Стили.
+        list[StyleEntryGet]: Стили.
     """
     repo = Repository(session)
     styles = await repo.get_styles()
@@ -140,7 +140,7 @@ async def get_max_context() -> int:
     """Вернуть максимально допустимую длину входного текста.
 
     Returns:
-        Максимальная длина текста из настроек приложения.
+        int: Максимальная длина текста из настроек приложения.
     """
     max_context = settings.max_text_length
     return max_context
@@ -151,7 +151,7 @@ async def health():
     """Проверка работоспособности сервиса (health-check).
 
     Returns:
-        {"status": "ok"} при успешном ответе.
+        dict: {"status": "ok"} при успешном ответе.
     """
     return {"status": "ok"}
 
@@ -163,10 +163,10 @@ async def get_model_connections(
     """Получить список подключений к LLM-моделям.
 
     Args:
-        session: Сессия БД.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Сохранённые подключения моделей.
+        list[ModelConnectionGet]: Сохранённые подключения моделей.
     """
     repo = Repository(session)
     models = await repo.get_model_connections()
@@ -180,8 +180,8 @@ async def update_draft(
     """Обновить черновик записи истории.
 
     Args:
-        changes: id записи и новые значения полей черновика.
-        session: Сессия БД.
+        changes (DraftUpdate): id записи и новые значения полей черновика.
+        session (AsyncSession): Сессия БД.
 
     Returns:
         None.
@@ -197,8 +197,8 @@ async def update_model_connection(
     """Обновить настройки подключения к LLM-модели.
 
     Args:
-        changes: id подключения и новые значения полей.
-        session: Сессия БД.
+        changes (ModelConnectionUpdate): id подключения и новые значения полей.
+        session (AsyncSession): Сессия БД.
 
     Returns:
         None.
@@ -214,11 +214,11 @@ async def delete_history_entry(
     """Удалить одну запись истории по id.
 
     Args:
-        entry_id: Положительный id записи.
-        session: Сессия БД.
+        entry_id (PositiveInt): Положительный id записи.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Удалённая запись.
+        HistoryEntryGet: Удалённая запись.
     """
     repo = Repository(session)
     removed_entry = await repo.delete_history_entry(entry_id)
@@ -230,10 +230,10 @@ async def clear_history(session: AsyncSession = Depends(get_session)) -> int:
     """Очистить всю историю преобразований.
 
     Args:
-        session: Сессия БД.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Количество удалённых записей.
+        int: Количество удалённых записей.
     """
     repo = Repository(session)
     removed_total = await repo.clear_history()
@@ -247,11 +247,11 @@ async def delete_history_entry_by_date(
     """Удалить записи истории за указанную дату.
 
     Args:
-        day: Дата в query-параметре.
-        session: Сессия БД.
+        day (date): Дата в query-параметре.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Количество удалённых записей за эту дату.
+        int: Количество удалённых записей за эту дату.
     """
     repo = Repository(session)
     removed_total = await repo.delete_history_entries_by_date(day)
@@ -263,10 +263,10 @@ async def delete_drafts(session: AsyncSession = Depends(get_session)) -> int:
     """Удалить все черновики из истории.
 
     Args:
-        session: Сессия БД.
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Количество удалённых черновиков.
+        int: Количество удалённых черновиков.
     """
     repo = Repository(session)
     removed_total = await repo.delete_drafts()
@@ -280,11 +280,11 @@ async def delete_model_connection(
     """Удалить подключение к LLM-модели по id.
 
     Args:
-        entry_id: Положительный id подключения (path-параметр).
-        session: Сессия БД.
+        entry_id (PositiveInt): Положительный id подключения (path-параметр).
+        session (AsyncSession): Сессия БД.
 
     Returns:
-        Удалённое подключение.
+        ModelConnectionGet: Удалённое подключение.
     """
     repo = Repository(session)
     removed_entry = await repo.delete_model_connection(entry_id)

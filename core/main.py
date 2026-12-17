@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
     """Инициализация БД, LLM-клиента, создание и заполнение таблиц.
 
     Args:
-        app: Экземпляр FastAPI.
+        app (FastAPI): Экземпляр FastAPI.
     """
     engine = create_async_engine(settings.database_url, echo=False)
     app.state.engine = engine

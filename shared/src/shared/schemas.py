@@ -8,12 +8,12 @@ class TextGenerate(BaseModel):
     """Схема запроса на генерацию текста.
 
     Attributes:
-        raw_text: Исходный текст.
-        style: Название стиля.
-        style_description: Описание стиля.
-        base_url: Базовый URL модели.
-        model_name: Название модели.
-        timeout: Таймаут запроса.
+        raw_text (NonEmptyStr): Исходный текст.
+        style (NonEmptyStr): Название стиля.
+        style_description (NonEmptyStr): Описание стиля.
+        base_url (HttpUrl): Базовый URL модели.
+        model_name (NonEmptyStr): Название модели.
+        timeout (TimeOut): Таймаут запроса.
     """
 
     raw_text: NonEmptyStr
